@@ -1,0 +1,114 @@
+# enlu Webframe
+
+> Webframe is a system architecture planner. A diagram is made of components (nodes), connections (edges) and boundaries (groups), with comments and an optional Markdown slide deck. People draw it on a canvas, write it as text, present it, review it together live, and export it. This file tells an AI assistant how to read and write Webframe diagrams.
+
+When asked to "draw", "map", "plan" or "diagram" a system for Webframe, write the **Webframe text format** (`.wf`). The app's text panel, `webframe` CLI and import all read it. Positions are not part of the text; the app lays the diagram out.
+
+## The text format (.wf)
+
+```
+title "Shop platform"
+description "Each service owns its data."
+style enlu
+direction LR
+
+user: person "Shopper"
+
+group services "Services" {
+  orders: service "Orders" [tech: Kotlin, owner: checkout-team, status: live]
+  group data "Data" {
+    orders-db: database "Orders DB" [tech: PostgreSQL]
+  }
+}
+
+bus: queue "Event bus" [tech: Kafka]
+
+user -> orders: "places order" [protocol: HTTPS]
+orders -> orders-db
+orders ~> bus: OrderPlaced
+```
+
+Rules:
+- One statement per line. `#` starts a comment (not inside quotes).
+- Settings: `title "…"`, `description "…"`, `style <id>`, `direction LR|TB`.
+- Component: `id: kind "Label" [key: value, …]`. The id uses letters, digits, `-`, `_`. Kind and label are optional (default kind `service`).
+- Kinds: `person`, `client` (web/mobile/desktop front end), `device`, `gateway` (API gateway, load balancer, proxy), `service`, `function` (serverless), `worker` (background job, consumer), `database`, `cache`, `storage` (object/blob/files), `queue` (queue, stream, event bus), `model` (AI model, vector index), `external` (third-party system), `note`.
+- Component attributes: `tech`, `owner`, `status` (`planned` | `building` | `live` | `deprecated`), `tags: "a, b"`, `description`, `link` (repeatable). Quote values that contain commas or brackets.
+- Group: `group id "Label" {` … `}`. Groups nest.
+- Connections: `a -> b` request (caller waits), `a ~> b` async message/event, `a ..> b` dependency without a direct call, `a <-> b` two-way. Label after a colon (`a -> b: reads`), protocol in brackets (`[protocol: gRPC]`). Chains work: `web -> api -> db`.
+- Any id used in a connection but never declared becomes a service. Prefer declaring every component with a kind and label.
+- Styles: `enlu`, `flowchart`, `blueprint`, `scifi`, `spiderweb`, `neural`, `sketch`, or an installed plugin id.
+
+Good diagrams:
+- 5 to 40 components. Split bigger systems into several diagrams.
+- Name things by role ("Orders", "Payments"), put the technology in `tech`.
+- Use groups for real boundaries: a team, a deployment unit, a VPC, a bounded context.
+- Use `~>` for events and queues, `->` for calls. Label connections with what flows.
+- Mark what exists today `status: live`, what is being built `building`, ideas `planned`.
+- Avoid request cycles, several services writing one database, and clients reading databases directly: Webframe's checks flag these.
+
+## Slides (Markdown presentation)
+
+The deck lives in the diagram. `---` on its own line starts a slide.
+
+```
+# Shop platform
+How an order moves through the system.
+
+@diagram
+
+---
+## Taking the order
+@diagram user, orders, orders-db style=blueprint
+- The gateway checks the session
+- Orders owns the order from here
+
+Note: speaker notes go after "Note:".
+```
+
+- `@diagram` shows the whole diagram; ids after it frame and highlight those components or groups; `style=<id>` picks a style for that slide.
+- A fenced block marked `wf` draws its own small diagram from text.
+- Supported Markdown: headings, paragraphs, lists, quotes, code, **bold**, *italic*, links.
+
+## The .webframe file
+
+JSON, the full document including positions:
+
+```json
+{
+  "format": "enlu-webframe", "version": 1,
+  "title": "Shop platform", "description": "", "style": "enlu", "direction": "LR",
+  "groups": [{ "id": "services", "label": "Services", "parent": null }],
+  "nodes": [{ "id": "orders", "label": "Orders", "kind": "service", "group": "services",
+              "tech": "Kotlin", "owner": "checkout-team", "status": "live",
+              "description": "", "tags": [], "links": [], "pos": { "x": 400, "y": 120 } }],
+  "edges": [{ "id": "orders-bus", "from": "orders", "to": "bus", "kind": "async",
+              "label": "OrderPlaced", "protocol": "" }],
+  "comments": [{ "id": "comment", "target": "orders", "author": "Ada", "text": "Who owns refunds?",
+                 "created": 1764500000000, "resolved": false, "replies": [] }],
+  "deck": "# Shop platform\n\n@diagram"
+}
+```
+
+Edge kinds in JSON: `sync`, `async`, `dependency`, `duplex`. Optional fields may be left out.
+
+## Command line
+
+```
+webframe new shop.wf --template microservices
+webframe render shop.wf --style blueprint -o shop.svg
+webframe export shop.wf --format markdown -o ARCHITECTURE.md   # svg html deck markdown mermaid d2 plantuml dot wf webframe
+webframe check shop.wf --strict
+webframe fmt shop.wf --write
+webframe list styles|templates|formats|layouts|kinds
+```
+
+Exported SVG, PNG and HTML carry the diagram inside; opening them in Webframe restores it.
+
+## Import
+
+Webframe also opens Mermaid flowcharts (`flowchart LR` / `graph TD`): shapes become kinds (`[(db)]` database, `([user])` person, `{{gw}}` gateway, `[/q/]` queue), subgraphs become groups.
+
+## Style plugins
+
+A style is Rust compiled to WebAssembly that turns a laid-out scene into SVG. See https://github.com/OlumideOsuntuyi/enlu-webframe-docs for the SDK (`webframe-style`), the plugin template and example plugins.

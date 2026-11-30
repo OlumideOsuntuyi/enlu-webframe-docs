@@ -1,0 +1,9 @@
+{
+  "id": "enlu.metro",
+  "name": "Metro",
+  "version": "0.1.0",
+  "description": "The system as a subway map: lines, stations and interchanges.",
+  "author": "ENLU",
+  "apiVersion": 1,
+  "wasm": "plugin.wasm"
+}

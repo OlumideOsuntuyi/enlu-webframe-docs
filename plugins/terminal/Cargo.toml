@@ -1,0 +1,13 @@
+[package]
+name = "webframe-style-terminal"
+version = "0.1.0"
+edition = "2024"
+description = "A green-phosphor terminal style for enlu Webframe."
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+webframe-style = { git = "https://github.com/OlumideOsuntuyi/enlu-webframe-docs" }

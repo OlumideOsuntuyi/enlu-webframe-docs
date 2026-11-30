@@ -1,0 +1,13 @@
+[package]
+name = "webframe-style-metro"
+version = "0.1.0"
+edition = "2024"
+description = "The system as a subway map: lines, stations and interchanges."
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+webframe-style = { git = "https://github.com/OlumideOsuntuyi/enlu-webframe-docs" }

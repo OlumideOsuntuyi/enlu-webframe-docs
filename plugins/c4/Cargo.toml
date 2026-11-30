@@ -1,0 +1,13 @@
+[package]
+name = "webframe-style-c4"
+version = "0.1.0"
+edition = "2024"
+description = "C4 model notation: blue containers, grey externals, typed labels."
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+webframe-style = { git = "https://github.com/OlumideOsuntuyi/enlu-webframe-docs" }

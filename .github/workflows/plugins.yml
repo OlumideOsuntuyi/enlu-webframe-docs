@@ -1,0 +1,42 @@
+name: Build plugins
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build every plugin
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: Publish each plugin to its dist-<name> branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for dir in plugins/*/; do
+            name=$(basename "$dir")
+            crate=$(grep -m1 '^name' "$dir/Cargo.toml" | cut -d'"' -f2 | tr '-' '_')
+            out=$(mktemp -d)
+            cp "target/wasm32-unknown-unknown/release/$crate.wasm" "$out/plugin.wasm"
+            cp "$dir/manifest.json" "$out/"
+            (
+              cd "$out"
+              git init --quiet --initial-branch "dist-$name"
+              git add .
+              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit --quiet --message "Build $name ${GITHUB_SHA::7}"
+              git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "dist-$name"
+            )
+          done

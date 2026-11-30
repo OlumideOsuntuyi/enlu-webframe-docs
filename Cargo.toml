@@ -1,0 +1,17 @@
+# The public SDK and the example plugins, built together. Plugins depend on the SDK by its
+# git address so a copied plugin builds anywhere; inside this repository the patch below
+# points that address at the local copy.
+
+[workspace]
+resolver = "3"
+members = ["sdk/webframe-style", "plugins/*"]
+
+[patch."https://github.com/OlumideOsuntuyi/enlu-webframe-docs"]
+webframe-style = { path = "sdk/webframe-style" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
