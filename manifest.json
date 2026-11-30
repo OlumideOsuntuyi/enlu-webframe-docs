@@ -1,0 +1,9 @@
+{
+  "id": "enlu.c4",
+  "name": "C4 model",
+  "version": "0.1.0",
+  "description": "C4 model notation: blue containers, grey externals, typed labels.",
+  "author": "ENLU",
+  "apiVersion": 1,
+  "wasm": "plugin.wasm"
+}
