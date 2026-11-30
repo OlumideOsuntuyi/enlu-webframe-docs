@@ -1,0 +1,9 @@
+{
+  "id": "acme.terminal",
+  "name": "Terminal",
+  "version": "0.1.0",
+  "description": "Green phosphor on black, like an old terminal.",
+  "author": "Your name",
+  "apiVersion": 1,
+  "wasm": "plugin.wasm"
+}
